@@ -2,13 +2,16 @@ name: Update Dynamic README
 
 on:
   schedule:
-    - cron: '0 0 * * *'
+    - cron: '30 2 * * *'
   workflow_dispatch:
+
+concurrency:
+  group: readme-bot-push
+  cancel-in-progress: false
 
 jobs:
   update:
     runs-on: ubuntu-latest
-    
     permissions:
       contents: write
 
@@ -18,15 +21,16 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.12'
 
-      - name: Install dependencies
-        run: pip install requests
-
-      - name: Update Pinned Projects
+      - name: Update Featured Projects
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_USERNAME: ${{ github.repository_owner }}
         run: python .github/scripts/update_pinned.py
 
-      - name: Commit & Push
+      - name: Commit & Push README
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
-          commit_message: "chore: update dynamic pinned projects"
+          commit_message: 'chore: update featured projects'
+          file_pattern: 'README.md'
